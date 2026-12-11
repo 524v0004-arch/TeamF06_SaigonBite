@@ -1,0 +1,16 @@
+@startuml
+!include ../Common/common.iuml
+title UC4 Produce management reports - system sequence diagram (author 524V0004)
+actor Manager
+participant ":OFDH System" as S
+Manager -> S : openReports()
+S --> Manager : report types, hubs
+Manager -> S : requestReport(type, startDate, endDate, hubId?)
+alt criteria invalid
+  S --> Manager : error message
+else no data
+  S --> Manager : "no data for this period"
+else data found
+  S --> Manager : report rows and totals
+end
+@enduml

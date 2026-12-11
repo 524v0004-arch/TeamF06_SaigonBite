@@ -1,0 +1,30 @@
+@startuml
+!include ../Common/common.iuml
+title UC4 Produce management reports - activity diagram (author 524V0004)
+|Manager|
+start
+:Open the reports screen;
+:Choose report (sales, hub workload,\ndelivery performance);
+:Enter start date, end date and optional hub;
+|System|
+if (Dates valid? start <= end, up to 12 months) then (no)
+  :Show error;
+  |Manager|
+  stop
+else (yes)
+endif
+:Read orders and payments of the period;
+if (Any data?) then (no)
+  :Show "no data for this period";
+else (yes)
+  :Calculate measures and totals;
+  :Show report table with totals;
+endif
+|Manager|
+if (Another report?) then (yes)
+  :Change criteria;
+  detach
+else (no)
+endif
+stop
+@enduml

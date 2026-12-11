@@ -1,0 +1,18 @@
+@startuml
+!include ../Common/common.iuml
+title UC4 ReportRequest state machine (author 524V0004)
+[*] --> CriteriaEntered : requestReport(type, dates, hub)
+CriteriaEntered --> Rejected : [dates invalid]
+CriteriaEntered --> Generating : [dates valid]
+Generating --> Empty : [no orders in period]
+Generating --> Shown : [rows calculated]
+Rejected --> CriteriaEntered : manager corrects dates
+Empty --> CriteriaEntered : manager changes criteria
+Shown --> CriteriaEntered : manager changes criteria
+Shown --> [*] : manager closes
+Empty --> [*] : manager closes
+note right of Shown
+  Post-condition: report displayed with totals,
+  no data changed.
+end note
+@enduml
