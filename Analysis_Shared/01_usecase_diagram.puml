@@ -1,0 +1,36 @@
+@startuml
+!include ../Common/common.iuml
+title Use case diagram (author 524V0004)
+left to right direction
+actor "Customer" as C
+actor "Local customer" as LC
+actor "Tourist" as T
+actor "Kitchen staff" as K
+actor "Admin" as A
+actor "Manager" as M
+actor "Payment gateway\n<<external system>>" as PG
+LC --|> C
+T --|> C
+rectangle "SaigonBite OFDH" {
+  usecase "UC1 Place an order" as UC1
+  usecase "Calculate full price" as P
+  usecase "Apply voucher" as V
+  usecase "Pay online" as PO
+  usecase "UC2 Confirm or reject\nan incoming order" as UC2
+  usecase "Check hub capacity" as CC
+  usecase "Refund online payment" as RF
+  usecase "UC3 Manage brands\nand menu items" as UC3
+  usecase "UC4 Produce\nmanagement reports" as UC4
+}
+C --> UC1
+K --> UC2
+A --> UC3
+M --> UC4
+UC1 ..> P : <<include>>
+V .up.> UC1 : <<extend>>
+PO .up.> UC1 : <<extend>>
+UC2 ..> CC : <<include>>
+RF .up.> UC2 : <<extend>>
+PO --> PG
+RF --> PG
+@enduml

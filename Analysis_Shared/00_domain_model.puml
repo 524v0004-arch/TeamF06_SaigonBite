@@ -1,0 +1,119 @@
+@startuml
+!include ../Common/common.iuml
+title Domain model class diagram (author 524V0004)
+hide empty methods
+skinparam nodesep 40
+skinparam ranksep 50
+
+abstract class Customer <<reference data>> {
+  customerId
+  name
+  email
+}
+class LocalCustomer {
+  vietnameseMobile
+}
+class Tourist {
+  passportNo
+  nationality
+  hotelName
+}
+Customer <|-- LocalCustomer
+Customer <|-- Tourist
+
+abstract class StaffUser <<reference data>> {
+  userId
+  name
+  role
+}
+class KitchenStaff
+class Admin
+class Manager
+StaffUser <|-- KitchenStaff
+StaffUser <|-- Admin
+StaffUser <|-- Manager
+
+class Hub <<reference data>> {
+  hubId
+  name
+  district
+  latitude
+  longitude
+  capacity
+  activeOrders : derived
+}
+class Brand <<persistent>> {
+  brandId
+  nameVi
+  nameEn
+  description
+  status : Active|Archived
+}
+class MenuItem <<persistent>> {
+  itemId
+  nameVi
+  nameEn
+  price
+  isAvailable
+  status : Active|Archived
+}
+class HubItemAvailability <<reference data>> {
+  isAvailable
+}
+Hub "*" -- "*" Brand : cooks for
+Brand "1" *-- "0..*" MenuItem : has
+Hub "*" -- "*" MenuItem : offers
+(Hub, MenuItem) .. HubItemAvailability
+KitchenStaff "*" -- "1" Hub : works at
+
+class Order <<persistent>> {
+  orderId
+  placedAt
+  status
+  itemsSubtotal
+  deliveryFee
+  surcharge
+  discount
+  total
+  distanceKm
+  rejectReason
+  confirmedAt
+  deliveredAt
+}
+class OrderLine <<persistent>> {
+  quantity
+  unitPrice
+  lineTotal
+}
+class DeliveryAddress <<persistent>> {
+  type : Home|Office|Hotel
+  street
+  district
+  latitude
+  longitude
+}
+class Payment <<persistent>> {
+  method : Cash|Card|EWallet
+  status : Pending|Paid|Refunded|RefundPending
+  amount
+}
+class Voucher <<reference data>> {
+  code
+  kind : Percent|Fixed
+  value
+  minOrder
+  expiryDate
+}
+Customer "1" -- "0..*" Order : places
+Hub "1" -- "0..*" Order : cooks
+Order "1" *-- "1..*" OrderLine : consists of
+Order "1" *-- "1" DeliveryAddress : delivered to
+Order "1" *-- "1" Payment : paid by
+Order "0..*" -- "0..1" Voucher : discounted by
+OrderLine "0..*" -- "1" MenuItem : refers to
+Manager ..> Order : reports on
+legend right
+  <<persistent>> classes are created, read, updated or archived by the four use cases.
+  <<reference data>> classes are seeded and only read (assumption A-08).
+end legend
+@enduml
