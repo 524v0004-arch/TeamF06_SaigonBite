@@ -1,0 +1,74 @@
+@startuml
+!include ../Common/common.iuml
+title UC1 Place an order - activity diagram (author 524V0004)
+|Customer|
+start
+:Enter delivery address;
+|System|
+:Find hubs within 7 km (A-03);
+if (Any hub in range?) then (no)
+  :Show "no hub can deliver here";
+  |Customer|
+  stop
+else (yes)
+endif
+|System|
+:List hubs, quiet hubs first and marked faster;
+|Customer|
+:Choose a hub;
+|System|
+:Show brands and items available at the hub;
+|Customer|
+repeat
+  :Add item and quantity;
+  |System|
+  :Update running subtotal;
+  |Customer|
+repeat while (More items?) is (yes)
+->no;
+if (Has a voucher?) then (yes)
+  :Enter voucher code;
+  |System|
+  if (Voucher valid?) then (yes)
+    :Apply discount;
+  else (no)
+    :Show reason, continue without voucher;
+  endif
+else (no)
+endif
+|Customer|
+:Choose payment method;
+|System|
+:Calculate items, delivery fee, surcharge,\ndiscount and total;
+:Show full price summary;
+|Customer|
+if (Confirm the order?) then (no)
+  |System|
+  :Discard draft, save nothing;
+  stop
+else (yes)
+endif
+|System|
+:Re-check hub load and item availability;
+if (Still OK?) then (no)
+  :Show problem, return to summary;
+  |Customer|
+  stop
+else (yes)
+endif
+if (Online payment?) then (yes)
+  :Charge through payment gateway;
+  if (Payment approved?) then (no)
+    :Show failure, keep draft;
+    |Customer|
+    stop
+  else (yes)
+  endif
+else (cash)
+endif
+|System|
+:Save Order (Placed), lines, address, payment;
+:Show order number and receipt;
+|Customer|
+stop
+@enduml

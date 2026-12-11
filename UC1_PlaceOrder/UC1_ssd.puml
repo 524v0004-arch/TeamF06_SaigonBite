@@ -1,0 +1,27 @@
+@startuml
+!include ../Common/common.iuml
+title UC1 Place an order - system sequence diagram (author 524V0004)
+actor Customer
+participant ":OFDH System" as S
+participant "Payment gateway" as PG
+Customer -> S : enterDeliveryAddress(address)
+S --> Customer : list of hubs in range (name, distance, busy/quiet)
+Customer -> S : selectHub(hubId)
+S --> Customer : brands and available items
+loop until customer has all items
+  Customer -> S : addItem(itemId, quantity)
+  S --> Customer : running subtotal
+end
+opt customer has a voucher
+  Customer -> S : applyVoucher(code)
+  S --> Customer : discount, or reason it is not valid
+end
+Customer -> S : selectPayment(method)
+S --> Customer : full price (items, fee, surcharge, discount, total)
+Customer -> S : confirmOrder()
+opt method is online
+  S -> PG : charge(amount, method)
+  PG --> S : approved / declined
+end
+S --> Customer : order number and receipt (status Placed)
+@enduml

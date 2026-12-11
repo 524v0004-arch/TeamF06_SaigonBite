@@ -1,0 +1,16 @@
+@startuml
+!include ../Common/common.iuml
+title UC1 Order state machine (author 524V0004)
+[*] --> Draft : customer starts an order
+Draft --> Draft : addItem / applyVoucher / selectPayment
+Draft --> Priced : price summary shown
+Priced --> Draft : customer edits items
+Priced --> Abandoned : customer leaves
+Priced --> Placed : confirmOrder [hub not busy, items available, payment approved or cash]
+Placed --> [*] : continues in UC2
+Abandoned --> [*]
+note right of Placed
+  Post-condition: Order saved with status Placed,
+  lines, address and payment (Paid or Pending).
+end note
+@enduml
