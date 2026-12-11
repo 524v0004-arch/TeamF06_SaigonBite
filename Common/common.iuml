@@ -1,0 +1,16 @@
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundCorner 8
+skinparam ArrowColor #444444
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #333333
+skinparam ActivityBackgroundColor #EAF3FB
+skinparam ActivityBorderColor #2F6D9F
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B59B3C
+skinparam SequenceLifeLineBorderColor #888888
+skinparam ParticipantBackgroundColor #EAF3FB
+skinparam StateBackgroundColor #EAF3FB
+skinparam StateBorderColor #2F6D9F
+footer Author: 524V0004 (AI-assisted diagram)  |  SaigonBite OFDH  |  Team F6
