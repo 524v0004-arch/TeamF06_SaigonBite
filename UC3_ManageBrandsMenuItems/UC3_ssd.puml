@@ -1,0 +1,24 @@
+@startuml
+!include ../Common/common.iuml
+title UC3 Manage brands and menu items - system sequence diagram (author 524V0004)
+actor Admin
+participant ":OFDH System" as S
+Admin -> S : openCatalogue()
+S --> Admin : brands and items with status
+alt create
+  Admin -> S : createBrand(nameVi, nameEn, description)
+  S --> Admin : brand saved, or validation errors
+  Admin -> S : createMenuItem(brandId, nameVi, nameEn, price, isAvailable)
+  S --> Admin : item saved, or validation errors
+else update
+  Admin -> S : updateMenuItem(itemId, fields)
+  S --> Admin : item saved, or validation errors
+  Admin -> S : setAvailability(itemId, isAvailable)
+  S --> Admin : availability changed
+else archive
+  Admin -> S : archive(brandId or itemId)
+  S --> Admin : confirmation request
+  Admin -> S : confirmArchive()
+  S --> Admin : archived (brand: its items too)
+end
+@enduml

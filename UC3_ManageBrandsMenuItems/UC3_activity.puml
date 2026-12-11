@@ -1,0 +1,45 @@
+@startuml
+!include ../Common/common.iuml
+title UC3 Manage brands and menu items - activity diagram (author 524V0004)
+|Admin|
+start
+:Open the catalogue;
+|System|
+:List brands and their items (active and archived);
+|Admin|
+:Choose an operation;
+switch (Operation?)
+case (create brand / item)
+  :Enter names (Vietnamese and English),\nprice, availability;
+  |System|
+  if (Data valid and not duplicate?) then (yes)
+    :Save new brand or item as Active;
+  else (no)
+    :Show errors;
+  endif
+case (update)
+  |Admin|
+  :Select brand or item, change fields\nor set availability on / off;
+  |System|
+  if (Data valid?) then (yes)
+    :Save changes, store updatedAt;
+  else (no)
+    :Show errors;
+  endif
+case (archive)
+  |Admin|
+  :Select brand or item, choose Archive;
+  |System|
+  :Ask for confirmation (brand: archives its items too);
+  |Admin|
+  if (Confirm?) then (yes)
+    |System|
+    :Set status Archived, hide from customers;
+  else (no)
+  endif
+endswitch
+|System|
+:Show the updated catalogue;
+|Admin|
+stop
+@enduml

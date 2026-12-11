@@ -1,0 +1,16 @@
+@startuml
+!include ../Common/common.iuml
+title UC3 Menu item state machine (author 524V0004)
+[*] --> Available : createMenuItem [valid data]
+Available --> Unavailable : setAvailability(false)
+Unavailable --> Available : setAvailability(true)
+Available --> Archived : archive [confirmed]
+Unavailable --> Archived : archive [confirmed]
+Available --> Available : updateMenuItem [valid data]
+Unavailable --> Unavailable : updateMenuItem [valid data]
+Archived --> [*]
+note right of Archived
+  Post-condition: item hidden from customers,
+  kept for past orders and reports. Never deleted.
+end note
+@enduml
