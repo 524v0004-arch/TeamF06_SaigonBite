@@ -12,6 +12,5 @@ Links:
 - GitHub repository: https://github.com/524v0004-arch/TeamF06_SaigonBite
 - GitHub tagged release: [added in Part 3]
 - Figma prototype: [added in Part 3]
-- Video: [Part 1 video link, if any]
 
 Model source files (PlantUML): one folder per use case in the GitHub repository.
