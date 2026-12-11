@@ -1,0 +1,43 @@
+@startuml
+!include ../Common/common.iuml
+title UC2 Confirm or reject an incoming order - activity diagram (author 524V0004)
+|Kitchen staff|
+start
+:Open the incoming orders screen;
+|System|
+:Show Placed orders of the hub, oldest first,\nwith current load against capacity;
+|Kitchen staff|
+:Select an order;
+|System|
+:Show order details;
+|Kitchen staff|
+:Choose confirm or reject;
+|System|
+if (Confirm chosen and load below capacity?) then (yes)
+  :Set status Confirmed, store confirmedAt;
+  :Increase hub load;
+  :Notify customer;
+else (no)
+  if (Confirm chosen?) then (yes)
+    :Block confirm, show "hub at capacity";
+  else (no)
+  endif
+  :Ask for a reject reason;
+  |Kitchen staff|
+  :Choose reason (too busy, item unavailable, other);
+  |System|
+  :Set status Rejected, store reason;
+  :Notify customer;
+  if (Paid online?) then (yes)
+    :Refund through payment gateway;
+    if (Refund accepted?) then (yes)
+      :Payment status Refunded;
+    else (no)
+      :Payment status RefundPending;
+    endif
+  else (no)
+  endif
+endif
+|Kitchen staff|
+stop
+@enduml

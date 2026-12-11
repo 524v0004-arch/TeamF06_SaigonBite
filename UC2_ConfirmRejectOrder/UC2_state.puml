@@ -1,0 +1,21 @@
+@startuml
+!include ../Common/common.iuml
+title UC2 Order state machine, kitchen decision (author 524V0004)
+[*] --> Placed
+Placed --> Confirmed : confirmOrder [load < capacity]
+Placed --> Rejected : rejectOrder(reason)
+Placed --> Cancelled : customer cancels (#5, outside portfolio)
+Confirmed --> Preparing : kitchen starts (#8, outside portfolio)
+Preparing --> Ready
+Ready --> [*] : continues in #10
+Rejected --> [*]
+Cancelled --> [*]
+note right of Confirmed
+  Post-condition: status Confirmed, confirmedAt set,
+  hub load increased by 1.
+end note
+note right of Rejected
+  Post-condition: status Rejected, reason stored,
+  customer notified, online payment Refunded or RefundPending.
+end note
+@enduml

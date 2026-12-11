@@ -1,0 +1,22 @@
+@startuml
+!include ../Common/common.iuml
+title UC2 Confirm or reject an incoming order - system sequence diagram (author 524V0004)
+actor "Kitchen staff" as K
+participant ":OFDH System" as S
+participant "Payment gateway" as PG
+K -> S : openIncomingOrders()
+S --> K : Placed orders of the hub, load / capacity
+K -> S : selectOrder(orderId)
+S --> K : order details
+alt confirm
+  K -> S : confirmOrder(orderId)
+  S --> K : status Confirmed, new load  (or "hub at capacity")
+else reject
+  K -> S : rejectOrder(orderId, reason)
+  opt order was paid online
+    S -> PG : refund(paymentId, amount)
+    PG --> S : accepted / failed
+  end
+  S --> K : status Rejected, payment Refunded or RefundPending
+end
+@enduml
