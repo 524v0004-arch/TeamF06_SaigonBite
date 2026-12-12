@@ -1,0 +1,18 @@
+@startgantt
+!include ../Common/common.iuml
+title Project schedule: six iterations and submissions (baseline plan; author 524V0004)
+printscale weekly
+Project starts 2026-10-26
+[Iteration 1 Initial activities] starts 2026-10-26 and lasts 6 days
+[Iteration 2 Project planning] starts 2026-11-01 and lasts 4 days
+[Iteration 3 Discovery and analysis] starts 2026-11-05 and lasts 6 days
+[Iteration 4 Design] starts 2026-11-11 and lasts 6 days
+[Iteration 5 Build, test, integrate] starts 2026-11-17 and lasts 13 days
+[Iteration 6 System testing, deployment] starts 2026-11-30 and lasts 7 days
+[Part 1 presentation] happens 2026-11-08
+[Part 2 submission] happens 2026-11-16
+[Part 2 sprint review] happens 2026-11-23
+[Part 3 submission and review] happens 2026-11-30
+[Final submission] happens 2026-12-07
+[Actual: Part 2 files completed] happens 2026-12-12
+@endgantt

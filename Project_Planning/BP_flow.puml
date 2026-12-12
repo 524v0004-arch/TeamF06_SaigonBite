@@ -1,0 +1,35 @@
+@startuml
+!include ../Common/common.iuml
+title Business process flowchart: from customer order to refund (author 524V0004)
+skinparam ActivityBackgroundColor #F1F3F5
+skinparam ActivityBorderColor #7A8794
+start
+:Customer browses hubs, brands and menus;
+#CDEFE7:Customer places an order, price shown, payment chosen\n<b>UC1 Place an order</b>;
+#CDEFE7:Hub kitchen checks capacity, confirms or rejects\n<b>UC2 Confirm or reject an incoming order</b>;
+if (Confirmed?) then (yes)
+  :Kitchen prepares the order and marks it Ready;
+  :Shipper picks up and delivers;
+  if (Delivered?) then (yes)
+    :Customer receives the order; cash or online payment recorded;
+    :Receipt sent, order Delivered;
+    if (Problem with the order?) then (yes)
+      :Customer complains;
+      :Office staff decide on a refund;
+    else (no)
+      :Customer may rate food and delivery;
+    endif
+  else (no)
+    :Shipper reports the failure, order Failed;
+  endif
+else (no)
+  :Customer notified; online payment refunded;
+endif
+#CDEFE7:Manager reviews sales, hub workload and delivery performance\n<b>UC4 Produce management reports</b>;
+stop
+note right
+  <b>UC3 Manage brands and menu items</b> (Admin)
+  keeps the menus that customers browse correct.
+  Green steps are in the four use cases of this project.
+end note
+@enduml

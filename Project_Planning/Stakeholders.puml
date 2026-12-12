@@ -1,0 +1,29 @@
+@startuml
+!include ../Common/common.iuml
+title Stakeholder chart (author 524V0004)
+skinparam rectangle {
+  BackgroundColor #EAF3FB
+  BorderColor #2F6D9F
+}
+rectangle "SaigonBite owner / management\n(sponsor)" as O
+rectangle "Managers\n(UC4 reports)" as M
+rectangle "Administrators\n(UC3 catalogue)" as A
+rectangle "Hub kitchen staff\n(UC2 confirm / reject)" as K
+rectangle "Shippers" as S
+rectangle "Office staff\n(complaints, refunds)" as OF
+rectangle "Customers\nLocal customers and tourists\n(UC1 place an order)" as C
+rectangle "Payment provider\n(external)" as P
+rectangle "Third-party delivery apps\n(external, outside first release)" as D
+rectangle "Lecturer\nclient (Product Owner) and assessor" as L
+rectangle "Project team\n524V0004: manager, analyst,\ndesigner, developer, tester" as T
+O --> M
+O --> A
+O --> K
+O --> S
+O --> OF
+C ..> P
+K ..> C
+L ..> T : feedback and marks
+T ..> O : delivers the system
+O ..> D
+@enduml
