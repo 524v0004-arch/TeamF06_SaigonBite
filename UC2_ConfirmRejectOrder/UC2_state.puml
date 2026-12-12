@@ -16,6 +16,6 @@ note right of Confirmed
 end note
 note right of Rejected
   Post-condition: status Rejected, reason stored,
-  customer notified, online payment Refunded or RefundPending.
+  customer notification simulated (not built), online payment Refunded or RefundPending.
 end note
 @enduml

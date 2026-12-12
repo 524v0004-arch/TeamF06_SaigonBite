@@ -13,23 +13,36 @@ package "View layer" {
 }
 package "Controller layer" {
   class OrderQueueController {
-    -hubId : int
     +openQueue(hubId : int)
-    +selectOrder(orderId : int)
-    +confirmOrder(orderId : int)
-    +rejectOrder(orderId : int, reason : RejectReason, note : String)
+    +selectOrder(hubId : int, orderId : int)
+    +confirmOrder(hubId : int, orderId : int)
+    +rejectOrder(hubId : int, orderId : int, reason : String, note : String)
   }
 }
 package "Domain layer" {
   class Order {
     -orderId : int
+    -hubId : int
+    -placedAt : DateTime
     -status : OrderStatus
+    -total : decimal
     -rejectReason : RejectReason
+    -rejectNote : String
     -confirmedAt : DateTime
+    -customerName : String
+    -addressText : String
     +confirm(now : DateTime)
     +reject(reason : RejectReason, note : String)
   }
+  class OrderLine {
+    -itemName : String
+    -quantity : int
+    -unitPrice : decimal
+    +lineTotal() : decimal
+  }
   class Payment {
+    -paymentId : int
+    -orderId : int
     -method : PaymentMethod
     -status : PaymentStatus
     -amount : decimal
@@ -39,6 +52,7 @@ package "Domain layer" {
   }
   class Hub {
     -hubId : int
+    -name : String
     -capacity : int
     +hasCapacity(activeOrders : int) : boolean
   }
@@ -47,10 +61,11 @@ package "Data access layer" {
   class OrderDA {
     +findPlacedByHub(hubId : int) : List<Order>
     +findById(orderId : int) : Order
-    +update(o : Order)
+    +update(o : Order) : boolean
   }
   class HubDA {
     +findById(hubId : int) : Hub
+    +findAll() : List<Hub>
     +countActiveOrders(hubId : int) : int
   }
   class PaymentDA {
@@ -60,6 +75,7 @@ package "Data access layer" {
   interface PaymentGateway {
     +refund(paymentId : int, amount : decimal) : boolean
   }
+  class SimulatedPaymentGateway
 }
 OrderQueueView ..> OrderQueueController : calls
 OrderQueueController ..> OrderDA
@@ -69,6 +85,13 @@ OrderQueueController ..> PaymentGateway
 OrderQueueController ..> Order
 OrderQueueController ..> Hub
 OrderQueueController ..> Payment
+SimulatedPaymentGateway ..|> PaymentGateway
+Order "1" *-- "1..*" OrderLine
 Order "1" o-- "1" Payment
 Order "*" --> "1" Hub
+note bottom of OrderQueueController
+  In the code: Index = openQueue, Details = selectOrder, Confirm = confirmOrder,
+  Reject = rejectOrder. The Razor views Index and Details realise OrderQueueView.
+  PaymentGateway is IPaymentGateway in C#.
+end note
 @enduml

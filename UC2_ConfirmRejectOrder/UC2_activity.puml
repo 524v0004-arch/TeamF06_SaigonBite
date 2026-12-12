@@ -16,7 +16,7 @@ start
 if (Confirm chosen and load below capacity?) then (yes)
   :Set status Confirmed, store confirmedAt;
   :Increase hub load;
-  :Notify customer;
+  :Notify customer (simulated, not built);
 else (no)
   if (Confirm chosen?) then (yes)
     :Block confirm, show "hub at capacity";
@@ -27,7 +27,7 @@ else (no)
   :Choose reason (too busy, item unavailable, other);
   |System|
   :Set status Rejected, store reason;
-  :Notify customer;
+  :Notify customer (simulated, not built);
   if (Paid online?) then (yes)
     :Refund through payment gateway;
     if (Refund accepted?) then (yes)
