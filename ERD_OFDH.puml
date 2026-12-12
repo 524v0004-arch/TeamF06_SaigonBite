@@ -1,0 +1,34 @@
+@startuml
+title SaigonBite OFDH - ERD (author 524V0004)
+hide circle
+skinparam linetype ortho
+entity Hub { * HubId : int <<PK>> -- Name, District, Latitude, Longitude, Capacity }
+entity StaffUser { * UserId : int <<PK>> -- Name, Role, HubId : int <<FK>> }
+entity Customer { * CustomerId : int <<PK>> -- CustomerType, Name, Email, VietnameseMobile, PassportNo, Nationality, HotelName }
+entity Brand { * BrandId : int <<PK>> -- NameVi, NameEn, Description, Status, UpdatedAt }
+entity HubBrand { * HubId : int <<PK,FK>> * BrandId : int <<PK,FK>> }
+entity MenuItem { * ItemId : int <<PK>> -- BrandId : int <<FK>>, NameVi, NameEn, Price, IsAvailable, Status, UpdatedAt }
+entity HubItemAvailability { * HubId : int <<PK,FK>> * ItemId : int <<PK,FK>> -- IsAvailable }
+entity Voucher { * Code : string <<PK>> -- Kind, Value, MinOrder, ExpiryDate }
+entity DeliveryAddress { * AddressId : int <<PK>> -- AddressType, Street, District, Latitude, Longitude }
+entity Orders { * OrderId : int <<PK>> -- HubId <<FK>>, CustomerId <<FK>>, AddressId <<FK>>, VoucherCode <<FK>>, PlacedAt, Status, ItemsSubtotal, DeliveryFee, Surcharge, Discount, Total, DistanceKm, RejectReason, RejectNote, ConfirmedAt, DeliveredAt }
+entity OrderLine { * OrderLineId : int <<PK>> -- OrderId <<FK>>, ItemId <<FK>>, Quantity, UnitPrice, LineTotal }
+entity Payment { * PaymentId : int <<PK>> -- OrderId <<FK>>, Method, Status, Amount }
+entity OrderStatusLog { * LogId : int <<PK>> -- OrderId <<FK>>, Status, ChangedAt }
+entity AppSetting { * SettingKey : string <<PK>> -- SettingValue, Note }
+Hub ||--o{ StaffUser
+Hub ||--o{ HubBrand
+Brand ||--o{ HubBrand
+Brand ||--o{ MenuItem
+Hub ||--o{ HubItemAvailability
+MenuItem ||--o{ HubItemAvailability
+Hub ||--o{ Orders
+Customer ||--o{ Orders
+DeliveryAddress ||--|| Orders
+Voucher |o--o{ Orders
+Orders ||--|{ OrderLine
+MenuItem ||--o{ OrderLine
+Orders ||--|| Payment
+Orders ||--o{ OrderStatusLog
+footer Author: 524V0004 | SaigonBite OFDH | Team F6
+@enduml
