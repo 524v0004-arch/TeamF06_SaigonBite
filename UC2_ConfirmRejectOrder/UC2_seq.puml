@@ -1,0 +1,51 @@
+@startuml
+!include ../Common/common.iuml
+title UC2 Confirm or reject an incoming order - design sequence diagram (author 524V0004)
+actor "Kitchen staff" as K
+participant ":OrderQueueView" as V
+participant ":OrderQueueController" as C
+participant ":OrderDA" as ODA
+participant ":HubDA" as HDA
+participant ":PaymentDA" as PDA
+participant "o:Order" as O
+participant "p:Payment" as P
+participant ":PaymentGateway" as PG
+K -> V : open incoming orders
+V -> C : openQueue(hubId)
+C -> ODA : findPlacedByHub(hubId)
+C -> HDA : countActiveOrders(hubId)
+C --> V : orders, load, capacity
+K -> V : select order
+V -> C : selectOrder(orderId)
+C -> ODA : findById(orderId)
+C --> V : order details
+alt confirm
+  K -> V : confirm
+  V -> C : confirmOrder(orderId)
+  C -> HDA : findById(hubId)
+  C -> HDA : countActiveOrders(hubId)
+  alt hub.hasCapacity(count)
+    C -> O : confirm(now)
+    C -> ODA : update(o)
+    C --> V : result Confirmed
+  else at capacity
+    C --> V : error "hub at capacity"
+  end
+else reject
+  K -> V : reject with reason
+  V -> C : rejectOrder(orderId, reason, note)
+  C -> O : reject(reason, note)
+  C -> ODA : update(o)
+  C -> PDA : findByOrder(orderId)
+  opt p.isPaidOnline()
+    C -> PG : refund(paymentId, amount)
+    alt accepted
+      C -> P : markRefunded()
+    else refused
+      C -> P : markRefundPending()
+    end
+    C -> PDA : update(p)
+  end
+  C --> V : result Rejected
+end
+@enduml

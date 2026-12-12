@@ -1,0 +1,33 @@
+@startuml
+!include ../Common/common.iuml
+title UC2 Confirm or reject an incoming order - design class diagram (layers, names only) (author 524V0004)
+hide empty members
+skinparam packageStyle rectangle
+package "View layer" {
+  class OrderQueueView
+}
+package "Controller layer" {
+  class OrderQueueController
+}
+package "Domain layer" {
+  class Order
+  class Payment
+  class Hub
+}
+package "Data access layer" {
+  class OrderDA
+  class HubDA
+  class PaymentDA
+  interface PaymentGateway
+}
+OrderQueueView ..> OrderQueueController : calls
+OrderQueueController ..> OrderDA
+OrderQueueController ..> HubDA
+OrderQueueController ..> PaymentDA
+OrderQueueController ..> PaymentGateway
+OrderQueueController ..> Order
+OrderQueueController ..> Hub
+OrderQueueController ..> Payment
+Order "1" o-- "1" Payment
+Order "*" --> "1" Hub
+@enduml

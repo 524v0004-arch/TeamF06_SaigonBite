@@ -1,0 +1,74 @@
+@startuml
+!include ../Common/common.iuml
+title UC2 Confirm or reject an incoming order - final design class diagram (author 524V0004)
+hide empty members
+skinparam packageStyle rectangle
+package "View layer" {
+  class OrderQueueView {
+    +showQueue(orders : List<Order>, load : int, capacity : int)
+    +showOrder(o : Order)
+    +showResult(o : Order)
+    +showError(message : String)
+  }
+}
+package "Controller layer" {
+  class OrderQueueController {
+    -hubId : int
+    +openQueue(hubId : int)
+    +selectOrder(orderId : int)
+    +confirmOrder(orderId : int)
+    +rejectOrder(orderId : int, reason : RejectReason, note : String)
+  }
+}
+package "Domain layer" {
+  class Order {
+    -orderId : int
+    -status : OrderStatus
+    -rejectReason : RejectReason
+    -confirmedAt : DateTime
+    +confirm(now : DateTime)
+    +reject(reason : RejectReason, note : String)
+  }
+  class Payment {
+    -method : PaymentMethod
+    -status : PaymentStatus
+    -amount : decimal
+    +isPaidOnline() : boolean
+    +markRefunded()
+    +markRefundPending()
+  }
+  class Hub {
+    -hubId : int
+    -capacity : int
+    +hasCapacity(activeOrders : int) : boolean
+  }
+}
+package "Data access layer" {
+  class OrderDA {
+    +findPlacedByHub(hubId : int) : List<Order>
+    +findById(orderId : int) : Order
+    +update(o : Order)
+  }
+  class HubDA {
+    +findById(hubId : int) : Hub
+    +countActiveOrders(hubId : int) : int
+  }
+  class PaymentDA {
+    +findByOrder(orderId : int) : Payment
+    +update(p : Payment)
+  }
+  interface PaymentGateway {
+    +refund(paymentId : int, amount : decimal) : boolean
+  }
+}
+OrderQueueView ..> OrderQueueController : calls
+OrderQueueController ..> OrderDA
+OrderQueueController ..> HubDA
+OrderQueueController ..> PaymentDA
+OrderQueueController ..> PaymentGateway
+OrderQueueController ..> Order
+OrderQueueController ..> Hub
+OrderQueueController ..> Payment
+Order "1" o-- "1" Payment
+Order "*" --> "1" Hub
+@enduml
