@@ -1,0 +1,70 @@
+@startuml
+!include ../Common/common.iuml
+title UC3 Manage brands and menu items - final design class diagram (author 524V0004)
+hide empty members
+skinparam packageStyle rectangle
+package "View layer" {
+  class CatalogueView {
+    +showCatalogue(brands : List<Brand>)
+    +showForm(item : MenuItem)
+    +showConfirmArchive(name : String)
+    +showErrors(errors : List<String>)
+  }
+}
+package "Controller layer" {
+  class CatalogueController {
+    +openCatalogue()
+    +createBrand(nameVi : String, nameEn : String, description : String)
+    +createMenuItem(brandId : int, nameVi : String, nameEn : String, price : decimal, isAvailable : boolean)
+    +updateMenuItem(itemId : int, nameVi : String, nameEn : String, price : decimal)
+    +setAvailability(itemId : int, isAvailable : boolean)
+    +archive(kind : String, id : int)
+    +confirmArchive()
+  }
+}
+package "Domain layer" {
+  class Brand {
+    -brandId : int
+    -nameVi : String
+    -nameEn : String
+    -description : String
+    -status : EntityStatus
+    +validate() : List<String>
+    +archive()
+  }
+  class MenuItem {
+    -itemId : int
+    -nameVi : String
+    -nameEn : String
+    -price : decimal
+    -isAvailable : boolean
+    -status : EntityStatus
+    +validate() : List<String>
+    +update(nameVi : String, nameEn : String, price : decimal)
+    +setAvailable(v : boolean)
+    +archive()
+  }
+}
+package "Data access layer" {
+  class BrandDA {
+    +findAll() : List<Brand>
+    +findById(id : int) : Brand
+    +existsName(nameEn : String) : boolean
+    +insert(b : Brand) : int
+    +update(b : Brand)
+  }
+  class MenuItemDA {
+    +findByBrand(brandId : int) : List<MenuItem>
+    +findById(id : int) : MenuItem
+    +existsName(brandId : int, nameEn : String) : boolean
+    +insert(m : MenuItem) : int
+    +update(m : MenuItem)
+  }
+}
+CatalogueView ..> CatalogueController : calls
+CatalogueController ..> BrandDA
+CatalogueController ..> MenuItemDA
+CatalogueController ..> Brand
+CatalogueController ..> MenuItem
+Brand "1" *-- "0..*" MenuItem
+@enduml

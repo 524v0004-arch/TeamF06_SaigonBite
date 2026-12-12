@@ -1,0 +1,26 @@
+@startuml
+!include ../Common/common.iuml
+title UC3 Manage brands and menu items - design class diagram (layers, names only) (author 524V0004)
+hide empty members
+skinparam packageStyle rectangle
+package "View layer" {
+  class CatalogueView
+}
+package "Controller layer" {
+  class CatalogueController
+}
+package "Domain layer" {
+  class Brand
+  class MenuItem
+}
+package "Data access layer" {
+  class BrandDA
+  class MenuItemDA
+}
+CatalogueView ..> CatalogueController : calls
+CatalogueController ..> BrandDA
+CatalogueController ..> MenuItemDA
+CatalogueController ..> Brand
+CatalogueController ..> MenuItem
+Brand "1" *-- "0..*" MenuItem
+@enduml

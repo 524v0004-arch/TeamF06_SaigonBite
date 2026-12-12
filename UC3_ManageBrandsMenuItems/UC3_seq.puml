@@ -1,0 +1,46 @@
+@startuml
+!include ../Common/common.iuml
+title UC3 Manage brands and menu items - design sequence diagram (author 524V0004)
+actor Admin
+participant ":CatalogueView" as V
+participant ":CatalogueController" as C
+participant ":BrandDA" as BDA
+participant ":MenuItemDA" as MDA
+participant "m:MenuItem" as M
+Admin -> V : open catalogue
+V -> C : openCatalogue()
+C -> BDA : findAll()
+C -> MDA : findByBrand(brandId)
+C --> V : brands and items
+alt create menu item
+  Admin -> V : fill form, save
+  V -> C : createMenuItem(brandId, nameVi, nameEn, price, isAvailable)
+  C -> M ** : new MenuItem(...)
+  C -> M : validate()
+  M --> C : errors (empty list = valid)
+  C -> MDA : existsName(brandId, nameEn)
+  alt valid and not duplicate
+    C -> MDA : insert(m)
+    C --> V : catalogue with new item
+  else invalid
+    C --> V : showErrors(errors)
+  end
+else update or set availability
+  Admin -> V : edit item
+  V -> C : updateMenuItem(itemId, ...) / setAvailability(itemId, v)
+  C -> MDA : findById(itemId)
+  C -> M : update(...) / setAvailable(v)
+  C -> M : validate()
+  C -> MDA : update(m)
+  C --> V : catalogue
+else archive
+  Admin -> V : archive
+  V -> C : archive(kind, id)
+  C --> V : showConfirmArchive(name)
+  Admin -> V : confirm
+  V -> C : confirmArchive()
+  C -> M : archive()
+  C -> MDA : update(m)
+  C --> V : catalogue
+end
+@enduml
