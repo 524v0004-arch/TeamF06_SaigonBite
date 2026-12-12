@@ -1,0 +1,56 @@
+@model OrderDetailsViewModel
+@{
+    ViewData["Title"] = "Order " + Model.Order.OrderId;
+}
+<h1>Order #@Model.Order.OrderId</h1>
+<p><a href="@Url.Action("Index", new { hubId = Model.Hub.HubId })">Back to the queue</a></p>
+<div class="box">
+    Customer: @Model.Order.CustomerName<br />
+    Deliver to: @Model.Order.AddressText<br />
+    Placed: @Model.Order.PlacedAt.ToString("dd MMM yyyy HH:mm")<br />
+    Status: @Model.Order.Status
+</div>
+
+<table>
+    <tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Line total</th></tr>
+    @foreach (var line in Model.Order.Lines)
+    {
+        <tr>
+            <td>@line.ItemName</td>
+            <td>@line.Quantity</td>
+            <td>@line.UnitPrice.ToString("N0")</td>
+            <td>@line.LineTotal().ToString("N0")</td>
+        </tr>
+    }
+</table>
+<p>Order total: <b>@Model.Order.Total.ToString("N0") VND</b></p>
+
+<p class="load @(Model.AtCapacity ? "full" : "")">Hub load @Model.Load of @Model.Hub.Capacity
+    @if (Model.AtCapacity) { <span>: hub at capacity, Confirm is blocked</span> }
+</p>
+
+<div class="box">
+    <form asp-action="Confirm" method="post">
+        <input type="hidden" name="hubId" value="@Model.Hub.HubId" />
+        <input type="hidden" name="orderId" value="@Model.Order.OrderId" />
+        <button type="submit" disabled="@Model.AtCapacity">Confirm order</button>
+    </form>
+</div>
+
+<div class="box">
+    <form asp-action="Reject" method="post">
+        <input type="hidden" name="hubId" value="@Model.Hub.HubId" />
+        <input type="hidden" name="orderId" value="@Model.Order.OrderId" />
+        <label>Reason:
+            <select name="reason">
+                <option value="">-- choose a reason --</option>
+                @foreach (var r in Enum.GetValues<RejectReason>())
+                {
+                    <option value="@r">@r</option>
+                }
+            </select>
+        </label><br />
+        <label>Note (optional): <input type="text" name="note" maxlength="200" /></label><br />
+        <button type="submit">Reject order</button>
+    </form>
+</div>
