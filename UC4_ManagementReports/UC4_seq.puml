@@ -1,0 +1,35 @@
+@startuml
+!include ../Common/common.iuml
+title UC4 Produce management reports - design sequence diagram (author 524V0004)
+actor Manager
+participant ":ReportView" as V
+participant ":ReportController" as C
+participant ":HubDA" as HDA
+participant "c:ReportCriteria" as RC
+participant "r:Report" as R
+participant ":ReportDA" as RDA
+Manager -> V : open reports
+V -> C : openReports()
+C -> HDA : findAll()
+C --> V : report types, hubs
+Manager -> V : choose type, dates, hub
+V -> C : requestReport(type, from, to, hubId)
+C -> RC ** : new ReportCriteria(...)
+C -> RC : validate()
+alt dates invalid
+  RC --> C : error text
+  C --> V : showMessage(error)
+else valid
+  C -> R ** : create report for type
+  C -> R : generate(reportDA)
+  R -> RDA : salesRows / workloadRows / deliveryRows(criteria)
+  RDA --> R : rows
+  C -> R : isEmpty()
+  alt empty
+    C --> V : showMessage("no data for this period")
+  else rows
+    C -> R : totals()
+    C --> V : showReport(r)
+  end
+end
+@enduml

@@ -1,0 +1,34 @@
+@startuml
+!include ../Common/common.iuml
+title UC4 Produce management reports - design class diagram (layers, names only) (author 524V0004)
+hide empty members
+skinparam packageStyle rectangle
+package "View layer" {
+  class ReportView
+}
+package "Controller layer" {
+  class ReportController
+}
+package "Domain layer" {
+  class ReportCriteria
+  abstract class Report
+  class SalesReport
+  class HubWorkloadReport
+  class DeliveryPerformanceReport
+  class ReportRow
+}
+package "Data access layer" {
+  class ReportDA
+  class HubDA
+}
+ReportView ..> ReportController : calls
+ReportController ..> ReportCriteria
+ReportController ..> Report
+ReportController ..> ReportDA
+ReportController ..> HubDA
+Report <|-- SalesReport
+Report <|-- HubWorkloadReport
+Report <|-- DeliveryPerformanceReport
+Report "1" *-- "0..*" ReportRow
+Report --> ReportCriteria
+@enduml

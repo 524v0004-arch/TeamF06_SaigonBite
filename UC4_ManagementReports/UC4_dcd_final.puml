@@ -1,0 +1,62 @@
+@startuml
+!include ../Common/common.iuml
+title UC4 Produce management reports - final design class diagram (author 524V0004)
+hide empty members
+skinparam packageStyle rectangle
+package "View layer" {
+  class ReportView {
+    +showOptions(types : List<String>, hubs : List<Hub>)
+    +showReport(r : Report)
+    +showMessage(text : String)
+  }
+}
+package "Controller layer" {
+  class ReportController {
+    +openReports()
+    +requestReport(type : ReportType, from : Date, to : Date, hubId : int)
+  }
+}
+package "Domain layer" {
+  class ReportCriteria {
+    -type : ReportType
+    -fromDate : Date
+    -toDate : Date
+    -hubId : int
+    +validate() : String
+  }
+  abstract class Report {
+    #criteria : ReportCriteria
+    #rows : List<ReportRow>
+    +generate(da : ReportDA)
+    +totals() : ReportRow
+    +isEmpty() : boolean
+  }
+  class SalesReport
+  class HubWorkloadReport
+  class DeliveryPerformanceReport
+  class ReportRow {
+    -label : String
+    -values : List<decimal>
+  }
+}
+package "Data access layer" {
+  class ReportDA {
+    +salesRows(c : ReportCriteria) : List<ReportRow>
+    +workloadRows(c : ReportCriteria) : List<ReportRow>
+    +deliveryRows(c : ReportCriteria) : List<ReportRow>
+  }
+  class HubDA {
+    +findAll() : List<Hub>
+  }
+}
+ReportView ..> ReportController : calls
+ReportController ..> ReportCriteria
+ReportController ..> Report
+ReportController ..> ReportDA
+ReportController ..> HubDA
+Report <|-- SalesReport
+Report <|-- HubWorkloadReport
+Report <|-- DeliveryPerformanceReport
+Report "1" *-- "0..*" ReportRow
+Report --> ReportCriteria
+@enduml
