@@ -1,3 +1,7 @@
+@{
+    var role = Context.Session.GetString("Role") ?? "Manager";
+    var here = Context.Request.Path + Context.Request.QueryString;
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,17 +22,40 @@
         .full { color: #b00020; }
         button { padding: 8px 16px; margin: 4px 0; cursor: pointer; }
         button[disabled] { cursor: not-allowed; opacity: .5; }
-        select, input[type=text] { padding: 6px; margin: 4px 0; }
+        select, input[type=text], input[type=date], input[type=number] { padding: 6px; margin: 4px 0; }
+        header a { color: #cde; }
+        .muted { color: #888; font-weight: normal; }
+        .errlist { margin: 0; padding-left: 18px; }
+        .tag { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+        .tag-act { background: #d9f2e3; }
+        .tag-arch { background: #ddd; }
         .box { border: 1px solid #ccd; padding: 12px 16px; margin: 12px 0; border-radius: 4px; }
+        .num { text-align: right; }
+        .total td { font-weight: 700; background: #f0f4f8; }
+        .roles { font-size: 12px; margin-top: 4px; }
+        .roles b { color: #fff; }
     </style>
 </head>
 <body>
-    <header>SaigonBite OFDH &nbsp;|&nbsp; Kitchen staff (simulated sign-in, A-17)</header>
+    <header>
+        SaigonBite OFDH &nbsp;|&nbsp;
+        <a href="@Url.Action("Index", "PlaceOrder")">Order (UC1)</a> |
+        <a href="@Url.Action("Index", "OrderQueue")">Orders queue (UC2)</a> |
+        <a href="@Url.Action("Index", "Catalogue")">Catalogue (UC3)</a> |
+        <a href="@Url.Action("Index", "Report")">Reports (UC4)</a>
+        <div class="roles">Signed in as (simulated, A-17):
+            @foreach (var r in new[] { "Customer", "KitchenStaff", "Admin", "Manager" })
+            {
+                if (r == role) { <b>@r</b> } else { <a href="@Url.Action("Set", "Role", new { role = r, returnUrl = here })">@r</a> }
+                <span>&nbsp;</span>
+            }
+        </div>
+    </header>
     <main>
         @if (TempData["Message"] is string msg) { <div class="ok">@msg</div> }
         @if (TempData["Error"] is string err) { <div class="err">@err</div> }
         @RenderBody()
     </main>
-    <footer>Author: 524V0004 | Team F6 | UC2 Confirm or reject an incoming order</footer>
+    <footer>Author: 524V0004 | Team F6 | @(ViewData["Footer"] ?? "OFDH, SaigonBite")</footer>
 </body>
 </html>

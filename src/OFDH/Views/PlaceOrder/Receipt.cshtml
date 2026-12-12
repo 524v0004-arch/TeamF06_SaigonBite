@@ -1,0 +1,19 @@
+@model Order
+@{ ViewData["Title"] = "Receipt"; ViewData["Footer"] = "UC1 Place an order"; }
+<h1>Order #@Model.OrderId placed</h1>
+<p>Thank you, @Model.CustomerName. @Model.HubName will confirm your order soon. Status: <b>@Model.Status</b>.</p>
+<p>Placed at @Model.PlacedAt.ToString("dd MMM yyyy HH:mm") | Delivery to @Model.AddressText (@Model.DistanceKm.ToString("0.0") km)</p>
+<table>
+    <tr><th>Item</th><th class="num">Quantity</th><th class="num">Unit price</th><th class="num">Line total</th></tr>
+    @foreach (var l in Model.Lines)
+    {
+        <tr><td>@l.ItemName</td><td class="num">@l.Quantity</td><td class="num">@l.UnitPrice.ToString("N0")</td><td class="num">@l.LineTotal().ToString("N0")</td></tr>
+    }
+    <tr><td colspan="3">Items subtotal</td><td class="num">@Model.ItemsSubtotal.ToString("N0")</td></tr>
+    <tr><td colspan="3">Delivery fee</td><td class="num">@Model.DeliveryFee.ToString("N0")</td></tr>
+    <tr><td colspan="3">Peak-time surcharge</td><td class="num">@Model.Surcharge.ToString("N0")</td></tr>
+    <tr><td colspan="3">Discount @(Model.VoucherCode != null ? "(" + Model.VoucherCode + ")" : "")</td><td class="num">- @Model.Discount.ToString("N0")</td></tr>
+    <tr class="total"><td colspan="3">Total (VND)</td><td class="num">@Model.Total.ToString("N0")</td></tr>
+</table>
+<p>Payment: @Model.Payment?.Method, status <b>@Model.Payment?.Status</b>.</p>
+<p><a href="@Url.Action("Index")">Place another order</a> | <a href="@Url.Action("Index", "OrderQueue", new { hubId = Model.HubId })">Open the hub queue (UC2)</a></p>

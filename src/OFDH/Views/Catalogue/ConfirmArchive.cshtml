@@ -1,0 +1,20 @@
+@model ConfirmArchiveViewModel
+@{
+    ViewData["Title"] = "Confirm archive";
+    ViewData["Role"] = "Admin (simulated sign-in, A-17)";
+    ViewData["Footer"] = "UC3 Manage brands and menu items";
+}
+<h1>Archive @Model.Kind "@Model.Name"?</h1>
+<p>An archived @Model.Kind is hidden from customers and kept for past orders and reports. It is never deleted.</p>
+@if (Model.Kind == "brand")
+{
+    <p>Archiving this brand also archives its <b>@Model.ActiveItems</b> active item(s).</p>
+}
+<div class="box">
+    <form asp-action="ConfirmArchive" method="post" style="display:inline">
+        <input type="hidden" name="kind" value="@Model.Kind" />
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit">Yes, archive</button>
+    </form>
+    <a href="@Url.Action("Index")">Cancel</a>
+</div>

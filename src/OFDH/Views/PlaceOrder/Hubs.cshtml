@@ -1,0 +1,31 @@
+@model HubsViewModel
+@{ ViewData["Title"] = "Choose a hub"; ViewData["Footer"] = "UC1 Place an order"; }
+<h1>Choose a hub</h1>
+<p class="muted">Step 2 of 5. Delivering to @Model.Draft.Order.Address?.Street, @Model.Draft.Order.Address?.District for @Model.Draft.CustomerName.</p>
+@if (Model.BusyCount > 0)
+{
+    <p>@Model.BusyCount hub(s) near you are busy now and are not offered.</p>
+}
+@if (!Model.Options.Any())
+{
+    <p>No hub can take your order right now. Please try again later.</p>
+}
+else
+{
+    <table>
+        <tr><th>Hub</th><th>Distance</th><th>Load</th><th></th></tr>
+        @foreach (var o in Model.Options)
+        {
+            <tr>
+                <td>@o.Hub.Name @if (o.Quiet) { <span class="tag tag-act">faster</span> }</td>
+                <td>@o.DistanceKm.ToString("0.0") km</td>
+                <td>@o.Hub.ActiveOrders of @o.Hub.Capacity</td>
+                <td>
+                    <form method="post" asp-action="SelectHub"><input type="hidden" name="hubId" value="@o.Hub.HubId" />
+                        <button type="submit">Choose</button></form>
+                </td>
+            </tr>
+        }
+    </table>
+}
+<p><a href="@Url.Action("Index")">Change address</a></p>

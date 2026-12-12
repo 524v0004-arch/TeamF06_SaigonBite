@@ -1,0 +1,30 @@
+@model AddressFormViewModel
+@{ ViewData["Title"] = "Place an order"; ViewData["Footer"] = "UC1 Place an order"; }
+<h1>Place an order</h1>
+<p class="muted">Step 1 of 5: delivery address</p>
+@if (Model.Errors.Any())
+{
+    <div class="err"><ul class="errlist">@foreach (var e in Model.Errors) { <li>@e</li> }</ul></div>
+}
+<form method="post" asp-action="Address">
+    <p>Customer (simulated sign-in):<br />
+        <select name="customerId">
+            @foreach (var c in Model.Customers)
+            {
+                <option value="@c.CustomerId" selected="@(c.CustomerId == Model.CustomerId)">@c.Name (@c.Type)</option>
+            }
+        </select></p>
+    <p>Address type:<br />
+        <select name="addressType">
+            @foreach (var t in new[] { "Home", "Office", "Hotel" })
+            {
+                <option value="@t" selected="@(t == Model.AddressType)">@t</option>
+            }
+        </select></p>
+    <p>Street:<br /><input type="text" name="street" value="@Model.Street" size="40" /></p>
+    <p>District:<br /><input type="text" name="district" value="@Model.District" /></p>
+    <p>Latitude / longitude (decimal degrees, used for the distance to the hub, A-07):<br />
+        <input type="text" name="latitude" value="@Model.Latitude" size="10" />
+        <input type="text" name="longitude" value="@Model.Longitude" size="10" /></p>
+    <button type="submit">Find hubs</button>
+</form>

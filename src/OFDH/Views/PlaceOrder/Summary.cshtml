@@ -1,0 +1,37 @@
+@model SummaryViewModel
+@{
+    ViewData["Title"] = "Price summary"; ViewData["Footer"] = "UC1 Place an order";
+    var o = Model.Draft.Order;
+}
+<h1>Price summary</h1>
+<p class="muted">Step 4 of 5: @Model.Draft.CustomerName (@Model.Draft.CustomerType), @o.HubName, @o.DistanceKm.ToString("0.0") km.</p>
+<table>
+    <tr><th>Item</th><th class="num">Quantity</th><th class="num">Unit price</th><th class="num">Line total</th></tr>
+    @foreach (var l in o.Lines)
+    {
+        <tr><td>@l.ItemName</td><td class="num">@l.Quantity</td><td class="num">@l.UnitPrice.ToString("N0")</td><td class="num">@l.LineTotal().ToString("N0")</td></tr>
+    }
+    <tr><td colspan="3">Items subtotal</td><td class="num">@o.ItemsSubtotal.ToString("N0")</td></tr>
+    <tr><td colspan="3">Delivery fee</td><td class="num">@o.DeliveryFee.ToString("N0")</td></tr>
+    <tr><td colspan="3">Peak-time surcharge</td><td class="num">@o.Surcharge.ToString("N0")</td></tr>
+    <tr><td colspan="3">Discount @(o.VoucherCode != null ? "(" + o.VoucherCode + ")" : "")</td><td class="num">- @o.Discount.ToString("N0")</td></tr>
+    <tr class="total"><td colspan="3">Total (VND)</td><td class="num">@o.Total.ToString("N0")</td></tr>
+</table>
+
+<form method="post" asp-action="UpdatePrice" class="box">
+    <p>Voucher code (at most one): <input type="text" name="voucherCode" value="@o.VoucherCode" /></p>
+    <p>Payment method:
+        <select name="method">
+            @foreach (var m in Model.Methods)
+            {
+                <option value="@m" selected="@(m == Model.Draft.Method)">@(m == PaymentMethod.Cash ? "Cash on delivery" : m.ToString())</option>
+            }
+        </select></p>
+    <button type="submit">Update price</button>
+</form>
+
+<form method="post" asp-action="Confirm">
+    <input type="hidden" name="expectedTotal" value="@o.Total.ToString("F0", System.Globalization.CultureInfo.InvariantCulture)" />
+    <button type="submit">Confirm order: @o.Total.ToString("N0") VND (@(Model.Draft.Method == PaymentMethod.Cash ? "cash" : Model.Draft.Method.ToString()))</button>
+</form>
+<p><a href="@Url.Action("Menu")">Change items</a> | <a href="@Url.Action("Hubs")">Change hub</a></p>

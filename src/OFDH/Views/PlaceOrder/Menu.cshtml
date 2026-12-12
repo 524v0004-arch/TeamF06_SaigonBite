@@ -1,0 +1,30 @@
+@model MenuViewModel
+@{ ViewData["Title"] = "Menu"; ViewData["Footer"] = "UC1 Place an order"; }
+<h1>Menu of @Model.Draft.Order.HubName</h1>
+<p class="muted">Step 3 of 5: choose quantities (0 = not wanted).</p>
+@if (!Model.Items.Any())
+{
+    <p>This hub has no available items now. <a href="@Url.Action("Hubs")">Choose another hub</a>.</p>
+}
+else
+{
+    <form method="post" asp-action="AddItems">
+        @foreach (var g in Model.Items.GroupBy(i => i.BrandName))
+        {
+            <h3>@g.Key</h3>
+            <table>
+                <tr><th>Item</th><th>Vietnamese name</th><th class="num">Price</th><th>Quantity</th></tr>
+                @foreach (var i in g)
+                {
+                    var current = Model.Draft.Order.Lines.FirstOrDefault(l => l.ItemId == i.ItemId)?.Quantity ?? 0;
+                    <tr>
+                        <td>@i.NameEn</td><td>@i.NameVi</td><td class="num">@i.Price.ToString("N0") VND</td>
+                        <td><input type="number" name="qty[@i.ItemId]" value="@current" min="0" max="50" style="width:60px" /></td>
+                    </tr>
+                }
+            </table>
+        }
+        <button type="submit">Continue to price</button>
+    </form>
+}
+<p><a href="@Url.Action("Hubs")">Choose another hub</a></p>

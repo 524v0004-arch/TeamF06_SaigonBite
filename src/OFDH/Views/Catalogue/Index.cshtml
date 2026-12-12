@@ -1,0 +1,69 @@
+@model CatalogueViewModel
+@{
+    ViewData["Title"] = "Catalogue";
+    ViewData["Role"] = "Admin (simulated sign-in, A-17)";
+    ViewData["Footer"] = "UC3 Manage brands and menu items";
+}
+<h1>Brands and menu items</h1>
+
+@if (Model.Errors.Any())
+{
+    <div class="err"><ul class="errlist">
+        @foreach (var e in Model.Errors) { <li>@e</li> }
+    </ul></div>
+}
+
+<div class="box">
+    <b>Add a brand</b>
+    <form asp-action="CreateBrand" method="post">
+        <div>Vietnamese name: <input type="text" name="nameVi" value="@Model.NewBrand?.NameVi" /></div>
+        <div>English name: <input type="text" name="nameEn" value="@Model.NewBrand?.NameEn" /></div>
+        <div>Description (optional): <input type="text" name="description" value="@Model.NewBrand?.Description" /></div>
+        <button type="submit">Create brand</button>
+    </form>
+</div>
+
+@foreach (var b in Model.Brands)
+{
+    <h2>@b.NameEn <span class="muted">(@b.NameVi)</span>
+        <span class="tag @(b.Status == EntityStatus.Archived ? "tag-arch" : "tag-act")">@b.Status</span></h2>
+    @if (b.Status == EntityStatus.Active)
+    {
+        <p>
+            <a href="@Url.Action("NewItem", new { brandId = b.BrandId })">Add item</a> |
+            <a href="@Url.Action("Archive", new { kind = "brand", id = b.BrandId })">Archive brand</a>
+        </p>
+    }
+    @if (!b.Items.Any())
+    {
+        <p class="muted">No items.</p>
+    }
+    else
+    {
+        <table>
+            <tr><th>Item (English / Vietnamese)</th><th>Price</th><th>Availability</th><th>Status</th><th>Actions</th></tr>
+            @foreach (var m in b.Items)
+            {
+                <tr>
+                    <td>@m.NameEn <span class="muted">/ @m.NameVi</span></td>
+                    <td>@m.Price.ToString("N0") VND</td>
+                    <td>@(m.IsAvailable ? "Available" : "Unavailable")</td>
+                    <td>@m.Status</td>
+                    <td>
+                        @if (m.Status == EntityStatus.Active)
+                        {
+                            <a href="@Url.Action("EditItem", new { itemId = m.ItemId })">Edit</a>
+                            <form asp-action="SetAvailability" method="post" style="display:inline">
+                                <input type="hidden" name="itemId" value="@m.ItemId" />
+                                <input type="hidden" name="isAvailable" value="@((!m.IsAvailable).ToString().ToLower())" />
+                                <button type="submit">Switch @(m.IsAvailable ? "off" : "on")</button>
+                            </form>
+                            <a href="@Url.Action("Archive", new { kind = "item", id = m.ItemId })">Archive</a>
+                        }
+                        else { <span class="muted">read-only</span> }
+                    </td>
+                </tr>
+            }
+        </table>
+    }
+}

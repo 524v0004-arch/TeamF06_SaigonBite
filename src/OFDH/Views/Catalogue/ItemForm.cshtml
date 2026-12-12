@@ -1,0 +1,31 @@
+@model ItemFormViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "New item" : "Edit item";
+    ViewData["Role"] = "Admin (simulated sign-in, A-17)";
+    ViewData["Footer"] = "UC3 Manage brands and menu items";
+}
+<h1>@(Model.IsNew ? "New item" : "Edit item") in @Model.Brand.NameEn</h1>
+<p><a href="@Url.Action("Index")">Back to the catalogue</a></p>
+
+@if (Model.Errors.Any())
+{
+    <div class="err"><ul class="errlist">
+        @foreach (var e in Model.Errors) { <li>@e</li> }
+    </ul></div>
+}
+
+<div class="box">
+    <form asp-action="@(Model.IsNew ? "CreateMenuItem" : "UpdateMenuItem")" method="post">
+        <input type="hidden" name="brandId" value="@Model.Item.BrandId" />
+        <input type="hidden" name="itemId" value="@Model.Item.ItemId" />
+        <div>Vietnamese name: <input type="text" name="nameVi" value="@Model.Item.NameVi" /></div>
+        <div>English name: <input type="text" name="nameEn" value="@Model.Item.NameEn" /></div>
+        <div>Price (whole VND): <input type="text" name="price" value="@Model.PriceText" /></div>
+        @if (Model.IsNew)
+        {
+            <div><input type="checkbox" name="isAvailable" value="true" @(Model.Item.IsAvailable ? "checked" : "") /> Available
+                 <input type="hidden" name="isAvailable" value="false" /></div>
+        }
+        <button type="submit">@(Model.IsNew ? "Create item" : "Save changes")</button>
+    </form>
+</div>

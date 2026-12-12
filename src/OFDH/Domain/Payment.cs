@@ -9,6 +9,7 @@ public class Payment
     public decimal Amount { get; set; }
 
     public bool IsPaidOnline() => Method != PaymentMethod.Cash && Status == PaymentStatus.Paid;
-    public void MarkRefunded() => Status = PaymentStatus.Refunded;
+    public void MarkPaid() => Status = PaymentStatus.Paid;            // UC1
+    public void MarkRefunded() => Status = PaymentStatus.Refunded;    // UC2
     public void MarkRefundPending() => Status = PaymentStatus.RefundPending;
 }

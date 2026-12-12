@@ -38,4 +38,25 @@ public class HubDA
         var value = cmd.ExecuteScalar();
         return value == null ? 0 : Convert.ToInt32(value);
     }
+
+    // UC1: hubs within maxKm of the address, with their current load (A-03, A-04, A-07)
+    public List<Hub> FindInRange(DeliveryAddress a, double maxKm)
+    {
+        var list = new List<Hub>();
+        using var con = _db.Open();
+        using var cmd = new SqlCommand(
+            "SELECT h.HubId, h.Name, h.Capacity, h.Latitude, h.Longitude, l.ActiveOrders " +
+            "FROM Hub h JOIN vw_HubLoad l ON l.HubId = h.HubId ORDER BY h.HubId", con);
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            var h = new Hub
+            {
+                HubId = r.GetInt32(0), Name = r.GetString(1), Capacity = r.GetInt32(2),
+                Latitude = r.GetDouble(3), Longitude = r.GetDouble(4), ActiveOrders = r.GetInt32(5)
+            };
+            if (Math.Round(h.DistanceTo(a), 2) <= maxKm) list.Add(h);
+        }
+        return list;
+    }
 }

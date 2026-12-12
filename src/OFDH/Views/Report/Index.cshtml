@@ -1,0 +1,56 @@
+@model ReportViewModel
+@{ ViewData["Title"] = "Reports"; ViewData["Footer"] = "UC4 Produce management reports"; }
+<h1>Management reports</h1>
+<p class="muted">Manager (simulated sign-in, A-17). Reports are read-only.</p>
+@if (Model.Error != null) { <div class="err">@Model.Error</div> }
+<form method="post" asp-action="Run" class="box">
+    <p>Report:
+        <select name="type">
+            <option value="Sales" selected="@(Model.Type == ReportType.Sales)">Sales</option>
+            <option value="HubWorkload" selected="@(Model.Type == ReportType.HubWorkload)">Hub workload</option>
+            <option value="DeliveryPerformance" selected="@(Model.Type == ReportType.DeliveryPerformance)">Delivery performance</option>
+        </select></p>
+    <p>From: <input type="date" name="fromDate" value="@(Model.From?.ToString("yyyy-MM-dd"))" />
+       To: <input type="date" name="toDate" value="@(Model.To?.ToString("yyyy-MM-dd"))" /></p>
+    <p>Hub:
+        <select name="hubId">
+            <option value="0">All hubs</option>
+            @foreach (var h in Model.Hubs)
+            {
+                <option value="@h.HubId" selected="@(h.HubId == Model.HubId)">@h.Name</option>
+            }
+        </select></p>
+    <button type="submit">Show report</button>
+</form>
+
+@if (Model.NoData)
+{
+    <p>No data for this period.</p>
+}
+else if (Model.Report != null)
+{
+    var r = Model.Report;
+    <h2>@r.Title</h2>
+    <p class="muted">@r.Criteria.FromDate.ToString("dd MMM yyyy") to @r.Criteria.ToDate.ToString("dd MMM yyyy"),
+        @(r.Criteria.HubId == 0 ? "all hubs" : Model.Hubs.First(h => h.HubId == r.Criteria.HubId).Name)</p>
+    <table>
+        <tr>@for (int i = 0; i < r.Columns.Length; i++) { <th class="@(i > 0 ? "num" : "")">@r.Columns[i]</th> }</tr>
+        @foreach (var row in r.Rows)
+        {
+            <tr><td>@row.Label</td>@foreach (var v in row.Values) { <td class="num">@v.ToString("#,##0.##")</td> }</tr>
+        }
+        @{ var t = r.Totals(); }
+        <tr class="total"><td>@t.Label</td>@foreach (var v in t.Values) { <td class="num">@v.ToString("#,##0.##")</td> }</tr>
+    </table>
+    @if (r is SalesReport sr && sr.BrandRows.Any())
+    {
+        <h3>Revenue by brand</h3>
+        <table>
+            <tr>@for (int i = 0; i < sr.BrandColumns.Length; i++) { <th class="@(i > 0 ? "num" : "")">@sr.BrandColumns[i]</th> }</tr>
+            @foreach (var row in sr.BrandRows)
+            {
+                <tr><td>@row.Label</td>@foreach (var v in row.Values) { <td class="num">@v.ToString("#,##0.##")</td> }</tr>
+            }
+        </table>
+    }
+}
