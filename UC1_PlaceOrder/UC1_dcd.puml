@@ -1,0 +1,48 @@
+@startuml
+!include ../Common/common.iuml
+title UC1 Place an order - design class diagram (layers, names only), three layers (author 524V0004)
+hide empty members
+skinparam packageStyle rectangle
+package "View layer" {
+  class PlaceOrderView
+}
+package "Controller layer" {
+  class PlaceOrderController
+}
+package "Domain layer" {
+  class Order
+  class OrderLine
+  class DeliveryAddress
+  class Payment
+  class Hub
+  class MenuItem
+  class Voucher
+  class PricingPolicy
+}
+package "Data access layer" {
+  class HubDA
+  class MenuItemDA
+  class VoucherDA
+  class OrderDA
+  interface PaymentGateway
+}
+PlaceOrderView ..> PlaceOrderController : calls
+PlaceOrderController --> Order : draft
+PlaceOrderController ..> HubDA
+PlaceOrderController ..> MenuItemDA
+PlaceOrderController ..> VoucherDA
+PlaceOrderController ..> OrderDA
+PlaceOrderController ..> PaymentGateway
+PlaceOrderController ..> PricingPolicy
+Order "1" *-- "1..*" OrderLine
+Order "1" *-- "1" DeliveryAddress
+Order "1" *-- "1" Payment
+Order "*" --> "1" Hub
+Order "*" --> "0..1" Voucher
+OrderLine "*" --> "1" MenuItem
+MenuItem -[hidden]down-> MenuItemDA
+Hub -[hidden]down-> HubDA
+Voucher -[hidden]down-> VoucherDA
+PricingPolicy -[hidden]down-> OrderDA
+DeliveryAddress -[hidden]down-> PaymentGateway
+@enduml

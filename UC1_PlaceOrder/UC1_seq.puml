@@ -1,0 +1,59 @@
+@startuml
+!include ../Common/common.iuml
+title UC1 Place an order - design sequence diagram (author 524V0004)
+actor Customer
+participant ":PlaceOrderView" as V
+participant ":PlaceOrderController" as C
+participant ":HubDA" as HDA
+participant ":MenuItemDA" as MDA
+participant ":VoucherDA" as VDA
+participant "draft:Order" as O
+participant ":PricingPolicy" as PP
+participant ":PaymentGateway" as PG
+participant ":OrderDA" as ODA
+Customer -> V : enter address
+V -> C : enterAddress(address)
+C -> HDA : findInRange(address, 7)
+HDA --> C : hubs
+loop for each hub
+  C -> HDA : countActiveOrders(hubId)
+  C -> C : hub.isBusy(count)
+end
+C --> V : hub options
+Customer -> V : choose hub
+V -> C : selectHub(hubId)
+C -> MDA : findAvailableByHub(hubId)
+MDA --> C : items
+C --> V : menu
+loop each item
+  Customer -> V : add item
+  V -> C : addItem(itemId, qty)
+  C -> MDA : findById(itemId)
+  C -> O : addLine(item, qty)
+  O --> C : subtotal
+end
+opt voucher entered
+  V -> C : applyVoucher(code)
+  C -> VDA : findByCode(code)
+  VDA --> C : voucher
+  C -> O : applyVoucher(voucher)
+end
+V -> C : selectPayment(method)
+C -> O : calculateTotal(policy)
+O -> PP : deliveryFee(km), surcharge(now)
+PP --> O : fee, surcharge
+O --> C : total
+C --> V : full price summary
+Customer -> V : confirm
+V -> C : confirmOrder()
+C -> HDA : countActiveOrders(hubId)
+opt method is online
+  C -> PG : charge(total, method)
+  PG --> C : approved
+end
+C -> O : place()
+C -> ODA : save(order)
+ODA --> C : orderId
+C --> V : orderId
+V --> Customer : receipt
+@enduml

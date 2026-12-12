@@ -1,0 +1,127 @@
+@startuml
+!include ../Common/common.iuml
+title UC1 Place an order - final design class diagram, three layers (author 524V0004)
+hide empty members
+skinparam packageStyle rectangle
+package "View layer" {
+  class PlaceOrderView {
+    +showHubs(hubs : List<HubOption>)
+    +showMenu(items : List<MenuItem>)
+    +showSummary(order : Order)
+    +showReceipt(orderId : int)
+    +showError(message : String)
+  }
+}
+package "Controller layer" {
+  class PlaceOrderController {
+    -draft : Order
+    +enterAddress(address : DeliveryAddress)
+    +selectHub(hubId : int)
+    +addItem(itemId : int, quantity : int)
+    +applyVoucher(code : String)
+    +selectPayment(method : PaymentMethod)
+    +confirmOrder() : int
+  }
+}
+package "Domain layer" {
+  class Order {
+    -orderId : int
+    -placedAt : DateTime
+    -status : OrderStatus
+    -itemsSubtotal : decimal
+    -deliveryFee : decimal
+    -surcharge : decimal
+    -discount : decimal
+    -total : decimal
+    -distanceKm : double
+    +addLine(item : MenuItem, qty : int)
+    +applyVoucher(v : Voucher)
+    +calculateTotal(policy : PricingPolicy)
+    +place()
+  }
+  class OrderLine {
+    -quantity : int
+    -unitPrice : decimal
+    +lineTotal() : decimal
+  }
+  class DeliveryAddress {
+    -type : AddressType
+    -street : String
+    -district : String
+    -latitude : double
+    -longitude : double
+  }
+  class Payment {
+    -method : PaymentMethod
+    -status : PaymentStatus
+    -amount : decimal
+    +markPaid()
+  }
+  class Hub {
+    -hubId : int
+    -capacity : int
+    -latitude : double
+    -longitude : double
+    +distanceTo(a : DeliveryAddress) : double
+    +isBusy(activeOrders : int) : boolean
+  }
+  class MenuItem {
+    -itemId : int
+    -nameVi : String
+    -nameEn : String
+    -price : decimal
+    +isOrderable() : boolean
+  }
+  class Voucher {
+    -code : String
+    -kind : VoucherKind
+    -value : decimal
+    -minOrder : decimal
+    -expiryDate : Date
+    +checkValid(subtotal : decimal, today : Date) : String
+    +discountFor(subtotal : decimal) : decimal
+  }
+  class PricingPolicy {
+    +deliveryFee(km : double) : decimal
+    +surcharge(at : DateTime) : decimal
+  }
+}
+package "Data access layer" {
+  class HubDA {
+    +findInRange(a : DeliveryAddress, maxKm : double) : List<Hub>
+    +countActiveOrders(hubId : int) : int
+  }
+  class MenuItemDA {
+    +findAvailableByHub(hubId : int) : List<MenuItem>
+    +findById(itemId : int) : MenuItem
+  }
+  class VoucherDA {
+    +findByCode(code : String) : Voucher
+  }
+  class OrderDA {
+    +save(o : Order) : int
+  }
+  interface PaymentGateway {
+    +charge(amount : decimal, method : PaymentMethod) : boolean
+  }
+}
+PlaceOrderView ..> PlaceOrderController : calls
+PlaceOrderController --> Order : draft
+PlaceOrderController ..> HubDA
+PlaceOrderController ..> MenuItemDA
+PlaceOrderController ..> VoucherDA
+PlaceOrderController ..> OrderDA
+PlaceOrderController ..> PaymentGateway
+PlaceOrderController ..> PricingPolicy
+Order "1" *-- "1..*" OrderLine
+Order "1" *-- "1" DeliveryAddress
+Order "1" *-- "1" Payment
+Order "*" --> "1" Hub
+Order "*" --> "0..1" Voucher
+OrderLine "*" --> "1" MenuItem
+MenuItem -[hidden]down-> MenuItemDA
+Hub -[hidden]down-> HubDA
+Voucher -[hidden]down-> VoucherDA
+PricingPolicy -[hidden]down-> OrderDA
+DeliveryAddress -[hidden]down-> PaymentGateway
+@enduml
